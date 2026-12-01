@@ -3,8 +3,1489 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>واجهة الاستعلام والبحث الجمركي الموحدة</title>
+    <title>نظام إدارة البيانات الجمركية</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-    <script src="customs-bridge.js"></script>
-    ...
+    <style>
+        :root {
+            --primary-color: #186ADE;
+            --primary-dark: #0F4AA3;
+            --header-bg: #1E293B;
+            --orange-btn: #D97706;
+            --orange-dark: #9A5203;
+            --rs-blue-btn: #0284C7;
+            --rs-blue-dark: #035A87;
+            --sky-bar: #0099E6;
+            --sky-dark: #006CA3;
+            --gray-btn: #475569;
+            --gray-dark: #27313F;
+            --red-btn: #DC1E28;
+            --red-dark: #991119;
+            --excel-color: #0D9488;
+            --excel-dark: #085E56;
+            --pdf-color: #BE123C;
+            --pdf-dark: #820B28;
+            --bg-color: #E2E8F0;
+            --card-bg: #FFFFFF;
+            --border-color: #CBD5E1;
+            --text-main: #0F172A;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: linear-gradient(145deg, #E2E8F0 0%, #F1F5F9 50%, #CBD5E1 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            padding: 16px 10px 28px;
+            direction: rtl;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        
+        .top-navbar {
+            background: linear-gradient(180deg, #334155 0%, #1E293B 100%);
+            color: #FFF;
+            padding: 10px 16px;
+            border-radius: 12px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            box-shadow: 0 5px 0 #0F172A, 0 8px 16px rgba(15,23,42,0.25), inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+        .nav-back {
+            background: rgba(255,255,255,0.15);
+            color: #FFF;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+            transition: all 0.12s ease;
+        }
+        .nav-back:active { transform: translateY(3px); box-shadow: none; }
+        #homeView { display: none; }
+
+        .section-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 16px 14px 18px;
+            margin-bottom: 20px;
+            box-shadow: 
+                0 10px 20px rgba(15, 23, 42, 0.08),
+                0 6px 0 #CBD5E1,
+                0 7px 12px rgba(15, 23, 42, 0.12),
+                inset 0 2px 0 #FFFFFF;
+            position: relative;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 13px;
+        }
+        .search-grid:last-child {
+            margin-bottom: 0;
+        }
+        .full-span {
+            grid-column: span 2;
+        }
+
+        #descriptionBtn {
+            width: 100%;
+            background: linear-gradient(180deg, #257AF3 0%, #1558BC 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 12px;
+            font-size: 1.02rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            margin-bottom: 16px;
+            cursor: pointer;
+            display: block;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 
+                0 5px 0 var(--primary-dark),
+                0 8px 14px rgba(24, 106, 222, 0.32),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            transition: all 0.12s ease;
+        }
+        #descriptionBtn:active {
+            transform: translateY(4px);
+            box-shadow: 
+                0 1px 0 var(--primary-dark),
+                0 3px 6px rgba(24, 106, 222, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .gray-input {
+            width: 100%;
+            padding: 12px 10px;
+            border: 1px solid #94A3B8;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            background: linear-gradient(180deg, #DCE2EA 0%, #F1F5F9 40%, #F8FAFC 100%);
+            outline: none;
+            transition: all 0.2s ease;
+            text-align: center;
+            color: #0F172A;
+            font-weight: 700;
+            box-shadow: 
+                inset 0 3px 5px rgba(15, 23, 42, 0.15),
+                inset 0 1px 2px rgba(15, 23, 42, 0.2),
+                0 1px 0 #FFFFFF;
+        }
+        .gray-input::placeholder {
+            color: #475569;
+            font-weight: 700;
+        }
+        .gray-input:focus {
+            border-color: var(--primary-color);
+            background: #FFFFFF;
+            box-shadow: 
+                inset 0 2px 4px rgba(24, 106, 222, 0.12),
+                0 0 0 3px rgba(24, 106, 222, 0.2);
+        }
+
+        .date-bar {
+            background: linear-gradient(180deg, #0CA6F2 0%, #0082C4 100%);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 
+                0 5px 0 var(--sky-dark),
+                0 8px 14px rgba(0, 153, 230, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        }
+        .date-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            padding: 14px 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            cursor: pointer;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+        }
+        .date-input:first-child {
+            border-left: 1px solid rgba(0, 75, 115, 0.35);
+            box-shadow: -1px 0 0 rgba(255, 255, 255, 0.25);
+        }
+        .date-input::placeholder {
+            color: #FFFFFF;
+            opacity: 0.98;
+        }
+        .date-input::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 13px 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.93rem;
+            color: #FFF;
+            transition: all 0.12s ease;
+            text-align: center;
+            display: inline-block;
+            width: 100%;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .btn:active {
+            transform: translateY(4px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(180deg, #257AF3 0%, #1558BC 100%);
+            box-shadow: 0 5px 0 var(--primary-dark), 0 7px 12px rgba(24,106,222,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .btn-primary:active {
+            box-shadow: 0 1px 0 var(--primary-dark), 0 2px 5px rgba(24,106,222,0.2);
+        }
+
+        .btn-rs-blue {
+            background: linear-gradient(180deg, #0694DF 0%, #026AA2 100%);
+            box-shadow: 0 5px 0 var(--rs-blue-dark), 0 7px 12px rgba(2,132,199,0.28), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .btn-rs-blue:active {
+            box-shadow: 0 1px 0 var(--rs-blue-dark), 0 2px 5px rgba(2,132,199,0.2);
+        }
+
+        .btn-orange {
+            background: linear-gradient(180deg, #F59E0B 0%, #C26503 100%);
+            box-shadow: 0 5px 0 var(--orange-dark), 0 7px 12px rgba(217,119,6,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .btn-orange:active {
+            box-shadow: 0 1px 0 var(--orange-dark), 0 2px 5px rgba(217,119,6,0.2);
+        }
+
+        .btn-slate {
+            background: linear-gradient(180deg, #56667A 0%, #3B4758 100%);
+            box-shadow: 0 5px 0 var(--gray-dark), 0 7px 12px rgba(51,65,85,0.28), inset 0 1px 0 rgba(255,255,255,0.35);
+        }
+        .btn-slate:active {
+            box-shadow: 0 1px 0 var(--gray-dark), 0 2px 5px rgba(51,65,85,0.2);
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, #EF233C 0%, #BD1521 100%);
+            box-shadow: 0 5px 0 var(--red-dark), 0 7px 12px rgba(220,30,40,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .btn-red:active {
+            box-shadow: 0 1px 0 var(--red-dark), 0 2px 5px rgba(220,30,40,0.2);
+        }
+
+        .btn-excel {
+            background: linear-gradient(180deg, #14B8A6 0%, #0B7A6F 100%);
+            box-shadow: 0 5px 0 var(--excel-dark), 0 7px 12px rgba(13,148,136,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .btn-excel:active {
+            box-shadow: 0 1px 0 var(--excel-dark), 0 2px 5px rgba(13,148,136,0.2);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(180deg, #E11D48 0%, #A30E32 100%);
+            box-shadow: 0 5px 0 var(--pdf-dark), 0 7px 12px rgba(190,18,60,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+        .btn-pdf:active {
+            box-shadow: 0 1px 0 var(--pdf-dark), 0 2px 5px rgba(190,18,60,0.2);
+        }
+
+        .bottom-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .bottom-actions .btn {
+            padding: 14px 12px;
+            font-size: 1rem;
+        }
+
+        .status-bar {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 12px;
+            text-align: center;
+            font-size: 0.92rem;
+            background: linear-gradient(180deg, #F1F5F9 0%, #FFFFFF 100%);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #CBD5E1;
+            box-shadow: 
+                inset 0 2px 4px rgba(15, 23, 42, 0.08),
+                0 3px 0 #CBD5E1,
+                0 5px 10px rgba(15, 23, 42, 0.06);
+        }
+
+        .results-section { margin-top: 16px; display: block; }
+        .export-buttons { display: flex; gap: 12px; margin-bottom: 14px; }
+        .table-container {
+            overflow-x: auto;
+            max-height: 440px;
+            border: 1px solid #CBD5E1;
+            border-radius: 14px;
+            background: #FFF;
+            box-shadow: 0 6px 0 #CBD5E1, 0 10px 20px rgba(15, 23, 42, 0.1);
+        }
+        table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 0.82rem; }
+        th, td { padding: 9px 10px; text-align: center; border-bottom: 1px solid #E2E8F0; border-left: 1px solid #E2E8F0; }
+        th {
+            background: linear-gradient(180deg, #334155 0%, #1E293B 100%);
+            color: #FFF;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+        tr:nth-child(even) { background-color: #F8FAFC; }
+        tr:hover { background-color: #E0F2FE; }
+
+        .modal { display: none; position: fixed; z-index: 10; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.7); align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-content {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            padding: 18px;
+            border-radius: 18px;
+            width: 92%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid #FFF;
+            box-shadow: 0 8px 0 #CBD5E1, 0 20px 35px rgba(0,0,0,0.35);
+        }
+        .rs-modal-content {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            padding: 18px;
+            border-radius: 18px;
+            width: 92%;
+            max-width: 480px;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #FFF;
+            box-shadow: 0 8px 0 #CBD5E1, 0 20px 35px rgba(0,0,0,0.35);
+        }
+        .modal-header { font-size: 1.05rem; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #E2E8F0; padding-bottom: 8px; color: var(--header-bg); }
+        .close-modal { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--red-btn); font-weight: bold; }
+        .detail-row { display: flex; margin-bottom: 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 5px; font-size: 0.85rem; }
+        .detail-key { font-weight: 700; width: 35%; color: #334155; }
+        .detail-val { width: 65%; color: #0F172A; word-break: break-word; font-weight: 600; }
+
+        .modal input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #94A3B8;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            background: #F1F5F9;
+            text-align: center;
+            color: #0F172A;
+            font-weight: 700;
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(15,23,42,0.12);
+        }
+        .modal input:focus { border-color: var(--primary-color); background: #FFF; }
+
+        .desc-modal-content {
+            background: linear-gradient(180deg, #262626 0%, #171717 100%);
+            color: #FFFFFF;
+            padding: 16px;
+            border-radius: 18px;
+            width: 94%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid #404040;
+            box-shadow: 0 8px 0 #0A0A0A, 0 20px 40px rgba(0,0,0,0.6);
+        }
+        .desc-header-bar {
+            background: linear-gradient(180deg, #257AF3 0%, #185ADB 100%);
+            color: #FFF;
+            padding: 10px 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 0 #0F3E99, inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        .desc-close-btn {
+            background: linear-gradient(180deg, #EF233C 0%, #B81428 100%);
+            color: #FFF;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 3px 0 #7A0B18;
+        }
+        .desc-status-lbl {
+            text-align: center;
+            color: #4ADE80;
+            font-weight: 700;
+            font-size: 0.92rem;
+            margin-bottom: 12px;
+        }
+        .desc-mode-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .desc-mode-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            width: 34%;
+            text-align: right;
+        }
+        .desc-mode-btn {
+            flex: 1;
+            padding: 9px 6px;
+            border: none;
+            border-radius: 8px;
+            color: #FFF;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            background: #525252;
+            box-shadow: 0 4px 0 #262626;
+            transition: all 0.12s ease;
+        }
+        .desc-mode-btn.active {
+            background: linear-gradient(180deg, #2596FF 0%, #1570C9 100%);
+            box-shadow: 0 4px 0 #0D4A85, inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        .desc-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .desc-input-row input {
+            flex: 1;
+            background: #FFFFFF;
+            color: #000000;
+            border: none;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.88rem;
+            text-align: center;
+            box-shadow: inset 0 3px 5px rgba(0,0,0,0.25);
+        }
+        .desc-input-row input.exclusion-field {
+            background: #FFE4E6;
+        }
+        .btn-clear-single {
+            width: 44px;
+            background: linear-gradient(180deg, #E11D48 0%, #9F1239 100%);
+            color: #FFF;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #6B0B25;
+        }
+        .btn-clear-single:active { transform: translateY(4px); box-shadow: 0 1px 0 #6B0B25; }
+        .desc-exc-label {
+            text-align: center;
+            color: #FDA4AF;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+        .desc-footer-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .btn-desc-apply {
+            flex: 1;
+            background: linear-gradient(180deg, #22C55E 0%, #15803D 100%);
+            color: #FFF;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0F5328, inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        .btn-desc-apply:active { transform: translateY(4px); box-shadow: 0 1px 0 #0F5328; }
+        .btn-desc-clear {
+            flex: 1;
+            background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
+            color: #FFF;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #7F1D1D, inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        .btn-desc-clear:active { transform: translateY(4px); box-shadow: 0 1px 0 #7F1D1D; }
+
+        .rs-list-container {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 300px;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            padding: 8px;
+            background: #F1F5F9;
+            box-shadow: inset 0 2px 5px rgba(15,23,42,0.1);
+        }
+        .rs-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #FFFFFF;
+            color: #1E293B;
+            font-size: 0.86rem;
+            font-weight: 600;
+            box-shadow: 0 2px 0 #CBD5E1;
+            transition: 0.15s;
+        }
+        .rs-item.selected {
+            background: linear-gradient(180deg, #0284C7 0%, #0369A1 100%);
+            color: #FFF;
+            font-weight: 700;
+            box-shadow: 0 2px 0 #075985;
+        }
+
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; }
+        .pagination span { font-weight: 800; color: var(--header-bg); font-size: 0.9rem; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, #334155 0%, #0F172A 100%);
+            color: #FFF;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 5px 0 #020617, 0 10px 20px rgba(0,0,0,0.35);
+        }
+    </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="customs-bridge.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="top-navbar">
+            <button class="nav-back" onclick="goHome()">العودة للرئيسية ↩</button>
+            <span id="navTitle">البحث بالمراجع</span>
+        </div>
+        
+        <div id="homeView" class="section-card">
+            <div style="text-align:center; padding: 15px;">
+                <h2 style="margin-bottom:12px;">نظام إدارة البيانات الجمركية</h2>
+                <button class="btn btn-primary" onclick="openSearchView()">🔍 البحث بالمراجع والاستعلام</button>
+            </div>
+        </div>
+
+        <div id="searchView">
+            
+            <div class="section-card">
+                <button type="button" id="descriptionBtn" onclick="openDescriptionModal()">🔍 ابحث بوصف البضاعة (متقدم)</button>
+                
+                <div class="search-grid">
+                    <input type="text" id="statement_no" class="gray-input" placeholder="📄 رقم البيان الجمركى...">
+                    <input type="text" id="barcode" class="gray-input" placeholder="🏷️ رقم الباركود...">
+                </div>
+                
+                <div class="search-grid">
+                    <input type="text" id="tariff" class="gray-input" placeholder="🔢 البند الجمركى...">
+                    <input type="text" id="brand" class="gray-input" placeholder="™️ اسم الماركة...">
+                </div>
+                
+                <div class="search-grid">
+                    <input type="number" id="statement_year" class="gray-input full-span" placeholder="📅 السنة (مثال: 2024)">
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="date-bar">
+                    <input type="text" id="from_date" class="date-input" placeholder="📅 من تاريخ" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'">
+                    <input type="text" id="to_date" class="date-input" placeholder="📅 إلى تاريخ" onfocus="this.type='date'" onblur="if(!this.value)this.type='text'">
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="search-grid">
+                    <button type="button" id="rsImporterBtn" class="btn btn-rs-blue" onclick="openRsModal()">🆔 اختيار ر.ض.للمستورد</button>
+                    <button type="button" id="chapterBtn" class="btn btn-orange" onclick="openChapterModal()">📚 اختيار الفصول </button>
+                </div>
+                
+                <div class="search-grid">
+                    <button type="button" id="appraiserBtn" class="btn btn-slate" onclick="openAppraiserModal()">👤 اختيار المثمن</button>
+                    <button type="button" id="importerBtn" class="btn btn-slate" onclick="openImporterModal()">🏢 اختيار المستورد</button>
+                </div>
+                
+                <div class="search-grid">
+                    <button type="button" id="centerBtn" class="btn btn-slate" onclick="openCenterModal()">🛃 اختيار المركز الجمركي</button>
+                    <button type="button" id="originBtn" class="btn btn-slate" onclick="openOriginModal()">🌍 اختيار بلد المنشأ</button>
+                </div>
+            </div>
+
+            <div class="bottom-actions">
+                <button type="button" class="btn btn-red" onclick="clearFields()">🗑️ مسح المعلومات</button>
+                <button type="button" class="btn btn-primary" onclick="performSearch(1)">🔍 بحث شامل</button>
+            </div>
+
+            <div class="status-bar" id="statusBar">نظام البحث جاهز...</div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="export-buttons" style="margin-top: 12px;">
+                    <button class="btn btn-excel" onclick="exportData('excel')">📊 تصدير Excel</button>
+                    <button class="btn btn-pdf" onclick="exportData('pdf')">📄 تصدير PDF</button>
+                </div>
+                <div class="table-container">
+                    <table id="resultsTable">
+                        <thead id="tableHeader"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="paginationControls"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="descriptionModal">
+        <div class="desc-modal-content">
+            <div class="desc-header-bar">
+                <span>البحث المتقدم الاحترافي بوصف البضاعة</span>
+                <button type="button" class="desc-close-btn" onclick="closeDescriptionModal()">✖</button>
+            </div>
+
+            <div class="desc-status-lbl" id="descStatusLabel">الكلمات المفعلة للبحث: 0</div>
+
+            <div class="desc-mode-row">
+                <span class="desc-mode-label">طريقة التطابق:</span>
+                <button type="button" id="btnModeAnd" class="desc-mode-btn active" onclick="setDescMatchMode('AND')">جميع الكلمات (AND)</button>
+                <button type="button" id="btnModeOr" class="desc-mode-btn" onclick="setDescMatchMode('OR')">أي كلمة (OR)</button>
+            </div>
+
+            <div class="desc-input-row">
+                <input type="text" id="descWord1" class="desc-word-input" placeholder="خانة الكلمة الأولى..." oninput="updateDescActiveCount()">
+                <button type="button" class="btn-clear-single" onclick="clearSingleDescInput('descWord1')">❌</button>
+            </div>
+            <div class="desc-input-row">
+                <input type="text" id="descWord2" class="desc-word-input" placeholder="خانة الكلمة الثانية..." oninput="updateDescActiveCount()">
+                <button type="button" class="btn-clear-single" onclick="clearSingleDescInput('descWord2')">❌</button>
+            </div>
+            <div class="desc-input-row">
+                <input type="text" id="descWord3" class="desc-word-input" placeholder="خانة الكلمة الثالثة..." oninput="updateDescActiveCount()">
+                <button type="button" class="btn-clear-single" onclick="clearSingleDescInput('descWord3')">❌</button>
+            </div>
+            <div class="desc-input-row">
+                <input type="text" id="descWord4" class="desc-word-input" placeholder="خانة الكلمة الرابعة..." oninput="updateDescActiveCount()">
+                <button type="button" class="btn-clear-single" onclick="clearSingleDescInput('descWord4')">❌</button>
+            </div>
+
+            <div class="desc-exc-label">استبعاد كلمات (مفصولة بفاصلة):</div>
+            <div class="desc-input-row">
+                <input type="text" id="exclusionInput" class="exclusion-field" placeholder="كلمات للاستبعاد غير المرغوب فيها (NOT)...">
+                <button type="button" class="btn-clear-single" onclick="clearSingleDescInput('exclusionInput')">❌</button>
+            </div>
+
+            <div class="desc-footer-actions">
+                <button type="button" class="btn-desc-apply" onclick="applyDescription()">تأكيد وحفظ</button>
+                <button type="button" class="btn-desc-clear" onclick="clearDescription()">مسح الكل</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="detailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>تفاصيل السجل الجمركي</span>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="rsModal">
+        <div class="rs-modal-content">
+            <div class="modal-header">
+                <span>اختيار ر.ض.للمستورد</span>
+                <button class="close-modal" onclick="closeRsModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 8px;">
+                <input type="text" id="rsSearchInput" placeholder="🔍 بحث فوري في ر.ض.للمستورد..." oninput="onRsSearchInput(event)">
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                <button type="button" class="btn btn-primary" style="flex:1; padding: 8px; font-size: 0.72rem;" onclick="selectDisplayedRs()">☑ تحديد المعروض</button>
+                <button type="button" class="btn btn-red" style="flex:1; padding: 8px; font-size: 0.82rem;" onclick="deselectAllRs()">☐ إلغاء الكل</button>
+            </div>
+            <div class="rs-list-container" id="rsListContainer"></div>
+            <button type="button" class="btn btn-excel" style="width: 100%; padding: 10px; font-size: 0.88rem;" onclick="confirmRsSelection()">💾 حفظ</button>
+        </div>
+    </div>
+
+    <div class="modal" id="chapterModal">
+        <div class="rs-modal-content">
+            <div class="modal-header">
+                <span>اختيار فصول للبحث</span>
+                <button class="close-modal" onclick="closeChapterModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 8px;">
+                <input type="text" id="chapterSearchInput" placeholder="🔍 بحث فوري (رقم أو اسم الفصل)..." oninput="onChapterSearchInput(event)">
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                <button type="button" class="btn btn-primary" style="flex:1; padding: 8px; font-size: 0.82rem;" onclick="selectDisplayedChapters()">☑ تحديد المعروض</button>
+                <button type="button" class="btn btn-red" style="flex:1; padding: 8px; font-size: 0.82rem;" onclick="deselectAllChapters()">☐ إلغاء الكل</button>
+            </div>
+            <div class="rs-list-container" id="chapterListContainer"></div>
+            <button type="button" class="btn btn-excel" style="width: 100%; padding: 10px; font-size: 0.88rem;" onclick="confirmChapterSelection()">💾 حفظ</button>
+        </div>
+    </div>
+
+    <div class="modal" id="appraiserModal">
+        <div class="rs-modal-content">
+            <div class="modal-header">
+                <span>اختيار المثمن</span>
+                <button class="close-modal" onclick="closeAppraiserModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 8px;">
+                <input type="text" id="appraiserSearchInput" placeholder="🔍 بحث عن المثمن..." oninput="onAppraiserSearchInput(event)">
+            </div>
+            <div style="margin-bottom: 8px;">
+                <button type="button" class="btn btn-red" style="width:100%; padding: 8px; font-size: 0.82rem;" onclick="selectAppraiser('')">إلغاء التحديد</button>
+            </div>
+            <div class="rs-list-container" id="appraiserListContainer"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="centerModal">
+        <div class="rs-modal-content">
+            <div class="modal-header">
+                <span>اختيار المركز الجمركي</span>
+                <button class="close-modal" onclick="closeCenterModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 8px;">
+                <input type="text" id="centerSearchInput" placeholder="🔍 بحث عن مركز..." oninput="onCenterSearchInput(event)">
+            </div>
+            <div style="margin-bottom: 8px;">
+                <button type="button" class="btn btn-red" style="width:100%; padding: 8px; font-size: 0.82rem;" onclick="selectCenter('')">إلغاء التحديد</button>
+            </div>
+            <div class="rs-list-container" id="centerListContainer"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="importerModal">
+        <div class="rs-modal-content">
+            <div class="modal-header">
+                <span>اختيار المستورد</span>
+                <button class="close-modal" onclick="closeImporterModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 8px;">
+                <input type="text" id="importerSearchInput" placeholder="🔍 بحث عن مستورد (اكتب 3 أحرف)..." oninput="onImporterSearchInput(event)">
+            </div>
+            <div style="margin-bottom: 8px;">
+                <button type="button" class="btn btn-red" style="width:100%; padding: 8px; font-size: 0.82rem;" onclick="selectImporter('')">إلغاء التحديد</button>
+            </div>
+            <div class="rs-list-container" id="importerListContainer">
+                <div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">✏️ اكتب 3 أحرف على الأقل</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="originModal">
+        <div class="rs-modal-content">
+            <div class="modal-header">
+                <span>قائمة بلدان المنشأ</span>
+                <button class="close-modal" onclick="closeOriginModal()">✖</button>
+            </div>
+            <div style="margin-bottom: 8px;">
+                <button type="button" class="btn btn-orange" style="width:100%; padding: 9px; font-size: 0.9rem; margin-bottom: 10px;" onclick="openAddOriginModal()">➕ إضافة دولة جديدة</button>
+                <input type="text" id="originSearchInput" placeholder="🔍 بحث عن دولة..." oninput="onOriginSearchInput(event)">
+            </div>
+            <div style="margin-bottom: 8px;">
+                <button type="button" class="btn btn-orange" style="width:100%; padding: 8px; font-size: 0.85rem;" onclick="selectOrigin('')">إلغاء التحديد</button>
+            </div>
+            <div class="rs-list-container" id="originListContainer"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="addOriginModal">
+        <div class="rs-modal-content" style="max-width: 380px;">
+            <div class="modal-header">
+                <span>➕ إضافة دولة منشأ جديدة</span>
+                <button class="close-modal" onclick="closeAddOriginModal()">✖</button>
+            </div>
+            <div style="margin-bottom: 12px;">
+                <input type="text" id="newOriginAr" placeholder="أدخل الاسم العربي" style="margin-bottom: 8px; background: #FFF;">
+                <input type="text" id="newOriginEn" placeholder="أدخل الاسم الإنجليزي" style="background: #FFF; text-transform: uppercase;">
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-excel" style="flex:1; padding: 9px; font-size: 0.85rem;" onclick="saveNewOrigin()">💾 حفظ</button>
+                <button type="button" class="btn btn-red" style="flex:1; padding: 9px; font-size: 0.85rem;" onclick="closeAddOriginModal()">❌ إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toastMsg">تمت العملية بنجاح</div>
+
+    <script>
+        let currentPage = 1;
+        let lastCriteria = {};
+        
+        let descriptionVar = '';
+        let tempMatchMode = 'AND';
+        
+        let selectedRsImporters = [];
+        let selectedChapters = [];
+        let selectedAppraiser = '';
+        let selectedImporter = '';
+        let selectedCenter = '';
+        let selectedOrigin = '';
+
+        const chaptersData = [
+            ["01", "01 - الحيوانات الحية"], ["02", "02 - اللحوم وأحشاء وأطراف الحيوانات الصالحة للأكل"],
+            ["03", "03 - الأسماك والقشريات والرخويات"], ["04", "04 - الألبان ومنتجاتها، بيض الطيور، عسل طبيعي"],
+            ["05", "05 - منتجات أخرى من أصل حيواني"], ["06", "06 - النباتات الحية ومنتجات المشاتل"],
+            ["07", "07 - الخضروات والنباتات الجذرية والدرنية"], ["08", "08 - الفواكه والثمار الصالحة للأكل، قشور الحمضيات"],
+            ["09", "09 - البن، الشاي، البهارات والتوابل"], ["10", "10 - الحبوب"],
+            ["11", "11 - منتجات صناعة المطاحن، الشعير، النشا"], ["12", "12 - البذور والثمار الزيتية، الحبوب والبذور المتنوعة"],
+            ["13", "13 - الصموغ والراتنجات وغيرها من العصارات النباتية"], ["14", "14 - المواد الضفرية وغيرها من المنتجات النباتية"],
+            ["15", "15 - الشحوم والزيوت الحيوانية أو النباتية"], ["16", "16 - محضرات اللحوم أو الأسماك"],
+            ["17", "17 - السكريات والمصنوعات السكرية"], ["18", "18 - الكاكاو ومحضراته"],
+            ["19", "19 - محضرات أساسها الحبوب، الدقيق، النشا"], ["20", "20 - محضرات الخضروات والفواكه"],
+            ["21", "21 - محضرات غذائية متنوعة"], ["22", "22 - المشروبات، السوائل الكحولية والخل"],
+            ["23", "23 - الفضلات والبقايا من الصناعات الغذائية، أغلاف الحيوانات"], ["24", "24 - التبغ وأبدال التبغ المصنعة"],
+            ["25", "25 - الكبريت، الأتربة، الأحجار، الجص، الاسمنت"], ["26", "26 - الخامات المعدنية، الخبث والرماد"],
+            ["27", "27 - الوقود المعدني، الزيوت المعدنية ومواتر تقطيرها"], ["28", "28 - المنتجات الكيميائية غير العضوية"],
+            ["29", "29 - المنتجات الكيميائية العضوية"], ["30", "30 - المنتجات الصيدلانية (الأدوية)"],
+            ["31", "31 - الأسمدة"], ["32", "32 - الدباغة، الصباغة، الخضابات، الدهانات"],
+            ["33", "33 - الزيوت العطرية، محضرات التجميل أو العناية"], ["34", "34 - الصابون، مواد الشمع، الشموع والمحضرات"],
+            ["35", "35 - المواد الغراء، الأنزيمات"], ["36", "36 - المواد المفرقعة، الألعاب النارية، الكبريت"],
+            ["37", "37 - المنتجات الفوتوغرافية أو السينمائية"], ["38", "38 - منتجات متنوعة للصناعات الكيميائية"],
+            ["39", "39 - اللدائن (البلاستيك) ومصنوعاتها"], ["40", "40 - المطاط ومصنوعاته"],
+            ["41", "41 - الجلود (ما عدا جلود الفراء) والجلود المدبوغة"], ["42", "42 - المصنوعات من الجلود، السراجة والأحزمة"],
+            ["43", "43 - الفراء المصنوعة وتقليد الفراء"], ["44", "44 - الخشب ومصنوعاته، الفحم الخشبي"],
+            ["45", "45 - الفلين ومصنوعاته"], ["46", "46 - مصنوعات القش أو مواد الضفر الأخرى"],
+            ["47", "47 - عجائن الخشب أو المواد الليفية السليلوزية الأخرى"], ["48", "48 - الورق والورق المقوى، ومصنوعاتها"],
+            ["49", "49 - الكتب، الصحف، الصور المنتجات المطبوعة"], ["50", "50 - الحرير"],
+            ["51", "51 - الصوف، شعر الحيوان الناعم أو الخشن"], ["52", "52 - القطن"],
+            ["53", "53 - ألياف نسيجية نباتيّة أخرى، خيوط الورق"], ["54", "54 - الشعيرات الاصطناعية أو الصناعية"],
+            ["55", "55 - ألياف شعيرية اصطناعية أو صناعية قصيرة"], ["56", "56 - الصوف الصخري، الخيوط الدقيقة، الحبال"],
+            ["57", "57 - السجاد وأغطية الأرضيات النسيجية"], ["58", "58 - الأقمشة الخاصة، الدانتيل، الأشرطة"],
+            ["59", "59 - الأقمشة المغمورة، المطلية، الملبسة"], ["60", "60 - أقمشة التريكو (التريكو المنسوج)"],
+            ["61", "61 - الملابس وتوابعها، من تريكو"], ["62", "62 - الملابس وتوابعها، غير تريكو"],
+            ["63", "63 - الأدوات النسيجية المصنوعة الأخرى، الأسمال"], ["64", "64 - الأحذية والجلابيات وتوابعها"],
+            ["65", "65 - أغطية الرأس وتوابعها"], ["66", "66 - المظلات، العصي، سياط ركوب الخيل"],
+            ["67", "67 - الريش والزغب المعالج، الأزهار الاصطناعية"], ["68", "68 - مصنوعات من حجر أو جبس أو اسمنت أو ميكا"],
+            ["69", "69 - المنتجات الخزفية (السيراميك)"], ["70", "70 - الزجاج ومصنوعاته"],
+            ["71", "71 - اللؤلؤ الطبيعي أو المستزرع، الأحجار الكريمة، المعادن الثمينة"], ["72", "72 - الحديد والصلب (الحديد المطاوع)"],
+            ["73", "73 - مصنوعات من حديد أو صلب"], ["74", "74 - النحاس ومصنوعاته"],
+            ["75", "75 - النيكل ومصنوعاته"], ["76", "76 - الألمنيوم ومصنوعاته"],
+            ["78", "78 - الرصاص ومصنوعاته"], ["79", "79 - الزنك ومصنوعاته"],
+            ["80", "80 - القصدير ومصنوعاته"], ["81", "81 - معادن عادية أخرى، سراميك، مصنوعاتها"],
+            ["82", "82 - الأدوات، أدوات المائدة من معادن عادية"], ["83", "83 - مصنوعات متنوعة من معادن عادية"],
+            ["84", "84 - المراجل، الآلات والأجهزة الآلية، أجزاؤها"], ["85", "85 - الآلات والأجهزة الكهربائية وأجزاؤها"],
+            ["86", "86 - قاطرات السكك الحديدية أو الترام وأجزاؤها"], ["87", "87 - السيارات، التراكتورات، الدراجات وأجزاؤها"],
+            ["88", "88 - الطائرات والمركبات الفضائية وأجزاؤها"], ["89", "89 - السفن والمنشآت العائمة"],
+            ["90", "90 - أجهزة وأدوات بصرية، تصوير، قياس، طبية"], ["91", "91 - الساعات بأنواعها وأجزاؤها"],
+            ["92", "92 - الآلات الموسيقية وأجزاؤها وملحقاتها"], ["93", "93 - الأسلحة والذخائر وأجزاؤها"],
+            ["94", "94 - الأثاث، المفروشات الطبية، المصابيح"], ["95", "95 - ألعاب الأطفال، لوازم الألعاب الرياضية"],
+            ["96", "96 - مصنوعات متنوعة (فرش، أقلام، أزرار)"], ["97", "97 - التحف الفنية، قطع المجموعة والأنتيكا"]
+        ];
+
+        function showToast(message) {
+            const toast = document.getElementById('toastMsg');
+            toast.innerText = message;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 4000);
+        }
+
+        function openSearchView() {
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('searchView').style.display = 'block';
+            document.getElementById('navTitle').innerText = 'البحث بالمراجع';
+            performSearch(1);
+        }
+
+        function goHome() {
+            document.getElementById('searchView').style.display = 'none';
+            document.getElementById('homeView').style.display = 'block';
+            document.getElementById('navTitle').innerText = 'نظام إدارة البيانات الجمركية';
+        }
+
+        function openDescriptionModal() {
+            if (descriptionVar) {
+                const partsFull = descriptionVar.split('|||');
+                const termsPart = partsFull[0] || '';
+                const words = termsPart ? termsPart.split(',') : [];
+                const wordIds = ['descWord1', 'descWord2', 'descWord3', 'descWord4'];
+                wordIds.forEach((id, idx) => {
+                    document.getElementById(id).value = words[idx] || '';
+                });
+                setDescMatchMode(partsFull[1] || 'AND');
+                document.getElementById('exclusionInput').value = partsFull[2] || '';
+            } else {
+                ['descWord1', 'descWord2', 'descWord3', 'descWord4', 'exclusionInput'].forEach(id => {
+                    document.getElementById(id).value = '';
+                });
+                setDescMatchMode('AND');
+            }
+            updateDescActiveCount();
+            document.getElementById('descriptionModal').style.display = 'flex';
+        }
+
+        function closeDescriptionModal() {
+            document.getElementById('descriptionModal').style.display = 'none';
+        }
+
+        function setDescMatchMode(mode) {
+            tempMatchMode = mode;
+            const btnAnd = document.getElementById('btnModeAnd');
+            const btnOr = document.getElementById('btnModeOr');
+            if (mode === 'AND') {
+                btnAnd.classList.add('active');
+                btnOr.classList.remove('active');
+            } else {
+                btnAnd.classList.remove('active');
+                btnOr.classList.add('active');
+            }
+        }
+
+        function updateDescActiveCount() {
+            const wordIds = ['descWord1', 'descWord2', 'descWord3', 'descWord4'];
+            let count = 0;
+            wordIds.forEach(id => {
+                if (document.getElementById(id).value.trim() !== '') {
+                    count++;
+                }
+            });
+            document.getElementById('descStatusLabel').innerText = `الكلمات المفعلة للبحث: ${count}`;
+        }
+
+        function clearSingleDescInput(inputId) {
+            document.getElementById(inputId).value = '';
+            updateDescActiveCount();
+        }
+
+        function applyDescription() {
+            const wordIds = ['descWord1', 'descWord2', 'descWord3', 'descWord4'];
+            const terms = [];
+            wordIds.forEach(id => {
+                const val = document.getElementById(id).value.trim();
+                if (val) terms.push(val);
+            });
+            const termsStr = terms.join(',');
+            const excStr = document.getElementById('exclusionInput').value.trim();
+            
+            if (terms.length > 0 || excStr !== '') {
+                descriptionVar = `${termsStr}|||${tempMatchMode}|||${excStr}`;
+            } else {
+                descriptionVar = '';
+            }
+
+            const descBtn = document.getElementById('descriptionBtn');
+            if (terms.length > 0) {
+                let joinedText = terms.join(' + ');
+                if (joinedText.length > 22) {
+                    joinedText = joinedText.substring(0, 19) + '...';
+                }
+                const modeSymbol = tempMatchMode === 'AND' ? 'AND' : 'OR';
+                descBtn.innerText = `الوصف (${modeSymbol}): ${joinedText}`;
+            } else if (excStr !== '') {
+                descBtn.innerText = `الوصف (استبعاد: ${excStr.substring(0, 15)})`;
+            } else {
+                descBtn.innerText = '🔍 ابحث بوصف البضاعة (متقدم)';
+            }
+
+            closeDescriptionModal();
+        }
+
+        function clearDescription() {
+            ['descWord1', 'descWord2', 'descWord3', 'descWord4', 'exclusionInput'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            setDescMatchMode('AND');
+            descriptionVar = '';
+            updateDescActiveCount();
+            document.getElementById('descriptionBtn').innerText = '🔍 ابحث بوصف البضاعة (متقدم)';
+            closeDescriptionModal();
+        }
+
+        function clearFields() {
+            document.querySelectorAll('#searchView input').forEach(input => {
+                input.value = '';
+                if (input.id === 'from_date' || input.id === 'to_date') {
+                    input.type = 'text';
+                }
+            });
+            descriptionVar = '';
+            tempMatchMode = 'AND';
+            selectedRsImporters = [];
+            selectedChapters = [];
+            selectedAppraiser = '';
+            selectedImporter = '';
+            selectedCenter = '';
+            selectedOrigin = '';
+            
+            document.getElementById('descriptionBtn').innerText = '🔍 ابحث بوصف البضاعة (متقدم)';
+            updateRsButtonText();
+            document.getElementById('chapterBtn').innerText = '📚 اختيار الفصول ()';
+            document.getElementById('appraiserBtn').innerText = '👤 اختيار المثمن';
+            document.getElementById('importerBtn').innerText = '🏢 اختيار المستورد';
+            document.getElementById('centerBtn').innerText = '🛃 اختيار المركز الجمركي';
+            document.getElementById('originBtn').innerText = '🌍 اختيار بلد المنشأ';
+
+            document.getElementById('statusBar').innerText = '🧹 تم مسح كافة المعلومات بنجاح...';
+            document.getElementById('tableHeader').innerHTML = '';
+            document.getElementById('tableBody').innerHTML = '';
+            document.getElementById('paginationControls').innerHTML = '';
+        }
+
+        function openRsModal() {
+            document.getElementById('rsModal').style.display = 'flex';
+            document.getElementById('rsSearchInput').value = '';
+            fetchRsImporters('');
+        }
+        function closeRsModal() { document.getElementById('rsModal').style.display = 'none'; }
+        function fetchRsImporters(query) {
+            fetch('/api/rs_importers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            })
+            .then(res => res.json())
+            .then(data => { if (data.success) renderRsList(data.items); });
+        }
+        let rsSearchTimer = null;
+        function onRsSearchInput(e) {
+            if (rsSearchTimer) clearTimeout(rsSearchTimer);
+            rsSearchTimer = setTimeout(() => fetchRsImporters(e.target.value.trim()), 250);
+        }
+        let currentDisplayedRsItems = [];
+        function renderRsList(items) {
+            currentDisplayedRsItems = items;
+            const container = document.getElementById('rsListContainer');
+            container.innerHTML = '';
+            if (!items || items.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">لا توجد بيانات مطابقة</div>';
+                return;
+            }
+            items.forEach(val => {
+                const isChecked = selectedRsImporters.includes(val);
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'rs-item ' + (isChecked ? 'selected' : '');
+                itemDiv.innerHTML = `<span>${val}</span><span>${isChecked ? '☑' : '☐'}</span>`;
+                itemDiv.onclick = () => {
+                    const idx = selectedRsImporters.indexOf(val);
+                    if (idx > -1) selectedRsImporters.splice(idx, 1);
+                    else selectedRsImporters.push(val);
+                    renderRsList(currentDisplayedRsItems);
+                };
+                container.appendChild(itemDiv);
+            });
+        }
+        function selectDisplayedRs() {
+            currentDisplayedRsItems.forEach(val => {
+                if (!selectedRsImporters.includes(val)) selectedRsImporters.push(val);
+            });
+            renderRsList(currentDisplayedRsItems);
+        }
+        function deselectAllRs() { selectedRsImporters = []; renderRsList(currentDisplayedRsItems); }
+        function confirmRsSelection() { updateRsButtonText(); closeRsModal(); }
+        function updateRsButtonText() {
+            const btn = document.getElementById('rsImporterBtn');
+            if (selectedRsImporters.length > 0) {
+                btn.innerText = `🆔 اختيار ر.ض.للمستورد (${selectedRsImporters.length})`;
+            } else {
+                btn.innerText = '🆔 اختيار ر.ض.للمستورد';
+            }
+        }
+
+        function openChapterModal() {
+            document.getElementById('chapterModal').style.display = 'flex';
+            document.getElementById('chapterSearchInput').value = '';
+            renderChapterList(chaptersData);
+        }
+        function closeChapterModal() { document.getElementById('chapterModal').style.display = 'none'; }
+        function onChapterSearchInput(e) {
+            const q = e.target.value.trim().toLowerCase();
+            const filtered = chaptersData.filter(([code, title]) => code.toLowerCase().includes(q) || title.toLowerCase().includes(q));
+            renderChapterList(filtered);
+        }
+        let currentDisplayedChapters = [];
+        function renderChapterList(items) {
+            currentDisplayedChapters = items;
+            const container = document.getElementById('chapterListContainer');
+            container.innerHTML = '';
+            if (!items || items.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">لا توجد بيانات مطابقة</div>';
+                return;
+            }
+            items.forEach(([code, title]) => {
+                const isChecked = selectedChapters.includes(code);
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'rs-item ' + (isChecked ? 'selected' : '');
+                itemDiv.innerHTML = `<span>${title}</span><span>${isChecked ? '☑' : '☐'}</span>`;
+                itemDiv.onclick = () => {
+                    const idx = selectedChapters.indexOf(code);
+                    if (idx > -1) selectedChapters.splice(idx, 1);
+                    else selectedChapters.push(code);
+                    renderChapterList(currentDisplayedChapters);
+                };
+                container.appendChild(itemDiv);
+            });
+        }
+        function selectDisplayedChapters() {
+            currentDisplayedChapters.forEach(([code]) => {
+                if (!selectedChapters.includes(code)) selectedChapters.push(code);
+            });
+            renderChapterList(currentDisplayedChapters);
+        }
+        function deselectAllChapters() { selectedChapters = []; renderChapterList(currentDisplayedChapters); }
+        function confirmChapterSelection() {
+            const btn = document.getElementById('chapterBtn');
+            if (selectedChapters.length > 0) {
+                btn.innerText = `📚 اختيار الفصول (${selectedChapters.length})`;
+            } else {
+                btn.innerText = '📚 اختيار الفصول ()';
+            }
+            closeChapterModal();
+        }
+
+        function openAppraiserModal() {
+            document.getElementById('appraiserModal').style.display = 'flex';
+            document.getElementById('appraiserSearchInput').value = '';
+            fetchAppraisers('');
+        }
+        function closeAppraiserModal() { document.getElementById('appraiserModal').style.display = 'none'; }
+        function fetchAppraisers(query) {
+            fetch('/api/appraisers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            })
+            .then(res => res.json())
+            .then(data => { if (data.success) renderAppraiserList(data.items); });
+        }
+        let appraiserTimer = null;
+        function onAppraiserSearchInput(e) {
+            if (appraiserTimer) clearTimeout(appraiserTimer);
+            appraiserTimer = setTimeout(() => fetchAppraisers(e.target.value.trim()), 250);
+        }
+        function renderAppraiserList(items) {
+            const container = document.getElementById('appraiserListContainer');
+            container.innerHTML = '';
+            if (!items || items.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">لا توجد بيانات مطابقة</div>';
+                return;
+            }
+            items.forEach(val => {
+                const isSelected = selectedAppraiser === val;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'rs-item ' + (isSelected ? 'selected' : '');
+                itemDiv.innerHTML = `<span>${val}</span><span>${isSelected ? '✓' : ''}</span>`;
+                itemDiv.onclick = () => selectAppraiser(val);
+                container.appendChild(itemDiv);
+            });
+        }
+        function selectAppraiser(val) {
+            selectedAppraiser = val;
+            const btn = document.getElementById('appraiserBtn');
+            btn.innerText = val ? val : '👤 اختيار المثمن';
+            closeAppraiserModal();
+        }
+
+        function openCenterModal() {
+            document.getElementById('centerModal').style.display = 'flex';
+            document.getElementById('centerSearchInput').value = '';
+            fetchCenters('');
+        }
+        function closeCenterModal() { document.getElementById('centerModal').style.display = 'none'; }
+        function fetchCenters(query) {
+            fetch('/api/centers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            })
+            .then(res => res.json())
+            .then(data => { if (data.success) renderCenterList(data.items); });
+        }
+        let centerTimer = null;
+        function onCenterSearchInput(e) {
+            if (centerTimer) clearTimeout(centerTimer);
+            centerTimer = setTimeout(() => fetchCenters(e.target.value.trim()), 250);
+        }
+        function renderCenterList(items) {
+            const container = document.getElementById('centerListContainer');
+            container.innerHTML = '';
+            if (!items || items.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">لا توجد بيانات مطابقة</div>';
+                return;
+            }
+            items.forEach(val => {
+                const isSelected = selectedCenter === val;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'rs-item ' + (isSelected ? 'selected' : '');
+                itemDiv.innerHTML = `<span>${val}</span><span>${isSelected ? '✓' : ''}</span>`;
+                itemDiv.onclick = () => selectCenter(val);
+                container.appendChild(itemDiv);
+            });
+        }
+        function selectCenter(val) {
+            selectedCenter = val;
+            const btn = document.getElementById('centerBtn');
+            btn.innerText = val ? val : '🛃 اختيار المركز الجمركي';
+            closeCenterModal();
+        }
+
+        function openImporterModal() {
+            document.getElementById('importerModal').style.display = 'flex';
+            document.getElementById('importerSearchInput').value = '';
+            document.getElementById('importerListContainer').innerHTML = '<div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">✏️ اكتب 3 أحرف على الأقل</div>';
+        }
+        function closeImporterModal() { document.getElementById('importerModal').style.display = 'none'; }
+        function fetchImporters(query) {
+            if (!query || query.length < 3) {
+                document.getElementById('importerListContainer').innerHTML = '<div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">✏️ اكتب 3 أحرف على الأقل</div>';
+                return;
+            }
+            fetch('/api/importers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            })
+            .then(res => res.json())
+            .then(data => { if (data.success) renderImporterList(data.items); });
+        }
+        let importerTimer = null;
+        function onImporterSearchInput(e) {
+            const q = e.target.value.trim();
+            if (importerTimer) clearTimeout(importerTimer);
+            importerTimer = setTimeout(() => fetchImporters(q), 250);
+        }
+        function renderImporterList(items) {
+            const container = document.getElementById('importerListContainer');
+            container.innerHTML = '';
+            if (!items || items.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">❌ لا توجد نتائج</div>';
+                return;
+            }
+            items.forEach(val => {
+                const isSelected = selectedImporter === val;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'rs-item ' + (isSelected ? 'selected' : '');
+                itemDiv.innerHTML = `<span>${val}</span><span>${isSelected ? '✓' : ''}</span>`;
+                itemDiv.onclick = () => selectImporter(val);
+                container.appendChild(itemDiv);
+            });
+        }
+        function selectImporter(val) {
+            selectedImporter = val;
+            const btn = document.getElementById('importerBtn');
+            btn.innerText = val ? val : '🏢 اختيار المستورد';
+            closeImporterModal();
+        }
+
+        let allOrigins = [];
+        function openOriginModal() {
+            document.getElementById('originModal').style.display = 'flex';
+            document.getElementById('originSearchInput').value = '';
+            fetchOrigins();
+        }
+        function closeOriginModal() {
+            document.getElementById('originModal').style.display = 'none';
+        }
+        function fetchOrigins() {
+            fetch('/api/origins')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    allOrigins = data.items || [];
+                    const currentSearch = document.getElementById('originSearchInput').value.trim().toLowerCase();
+                    if (currentSearch) {
+                        const filtered = allOrigins.filter(o => o.ar.toLowerCase().includes(currentSearch) || o.en.toLowerCase().includes(currentSearch));
+                        renderOriginList(filtered);
+                    } else {
+                        renderOriginList(allOrigins);
+                    }
+                }
+            });
+        }
+        function onOriginSearchInput(e) {
+            const q = e.target.value.trim().toLowerCase();
+            const filtered = allOrigins.filter(o => o.ar.toLowerCase().includes(q) || o.en.toLowerCase().includes(q));
+            renderOriginList(filtered);
+        }
+        function renderOriginList(items) {
+            const container = document.getElementById('originListContainer');
+            container.innerHTML = '';
+            if (!items || items.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding: 15px; color: #64748B; font-size: 0.85rem;">لا توجد بيانات مطابقة</div>';
+                return;
+            }
+            items.forEach(o => {
+                const codeUpper = (o.en || '').toUpperCase();
+                const isSelected = selectedOrigin === codeUpper;
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'rs-item ' + (isSelected ? 'selected' : '');
+                itemDiv.innerHTML = `<span>${o.ar} - ${codeUpper}</span><span>${isSelected ? '✓' : ''}</span>`;
+                itemDiv.onclick = () => selectOrigin(codeUpper);
+                container.appendChild(itemDiv);
+            });
+        }
+        function selectOrigin(val) {
+            selectedOrigin = val ? val.trim().toUpperCase() : '';
+            const btn = document.getElementById('originBtn');
+            btn.innerText = selectedOrigin ? selectedOrigin : '🌍 اختيار بلد المنشأ';
+            closeOriginModal();
+        }
+        function openAddOriginModal() {
+            document.getElementById('newOriginAr').value = '';
+            document.getElementById('newOriginEn').value = '';
+            document.getElementById('addOriginModal').style.display = 'flex';
+        }
+        function closeAddOriginModal() {
+            document.getElementById('addOriginModal').style.display = 'none';
+        }
+        function saveNewOrigin() {
+            const ar = document.getElementById('newOriginAr').value.trim();
+            const en = document.getElementById('newOriginEn').value.trim().toUpperCase();
+            if (!ar || !en) {
+                showToast('❌ يرجى تعبئة الحقلين العربي والإنجليزي');
+                return;
+            }
+            fetch('/api/add_origin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ar: ar, en: en })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`✅ تمت إضافة دولة ${ar} بنجاح`);
+                    closeAddOriginModal();
+                    fetchOrigins();
+                } else {
+                    showToast('❌ تعذر حفظ الملف: ' + data.error);
+                }
+            });
+        }
+
+        function getCriteria() {
+            return {
+                barcode: document.getElementById('barcode').value.trim(),
+                statement_no: document.getElementById('statement_no').value.trim(),
+                brand: document.getElementById('brand').value.trim(),
+                tariff: document.getElementById('tariff').value.trim(),
+                statement_year: document.getElementById('statement_year').value.trim(),
+                description: descriptionVar,
+                from_date: document.getElementById('from_date').value.trim(),
+                to_date: document.getElementById('to_date').value.trim(),
+                chapter: selectedChapters,
+                rs_importer: selectedRsImporters,
+                importer: selectedImporter,
+                appraiser: selectedAppraiser,
+                origin: selectedOrigin,
+                center: selectedCenter
+            };
+        }
+
+        function performSearch(page = 1) {
+            currentPage = page;
+            lastCriteria = getCriteria();
+            lastCriteria.page = currentPage;
+
+            document.getElementById('statusBar').innerText = '⏳ جاري البحث في قاعدة البيانات...';
+
+            fetch('/api/search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(lastCriteria)
+            })
+            .then(res => res.json())
+            .then(data => { renderResults(data); })
+            .catch(err => {
+                document.getElementById('statusBar').innerText = '❌ خطأ في الاتصال بالخادم: ' + err;
+            });
+        }
+
+        function exportData(type) {
+            const criteria = getCriteria();
+            criteria.type = type;
+            
+            showToast('⏳ جاري تجهيز وتصدير التقرير...');
+
+            fetch('/api/export', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(criteria)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('✅ ' + data.message);
+                } else {
+                    showToast('❌ ' + data.error);
+                }
+            })
+            .catch(err => {
+                showToast('❌ خطأ في الاتصال بالخادم');
+            });
+        }
+
+        function renderResults(data) {
+            const statusBar = document.getElementById('statusBar');
+            const tableHeader = document.getElementById('tableHeader');
+            const tableBody = document.getElementById('tableBody');
+            const paginationControls = document.getElementById('paginationControls');
+
+            if (!data.results || data.results.length === 0) {
+                statusBar.innerText = '⚠️ لم يتم العثور على نتائج مطابقة للبحث';
+                tableHeader.innerHTML = '';
+                tableBody.innerHTML = '';
+                paginationControls.innerHTML = '';
+                return;
+            }
+
+            statusBar.innerText = `✅ تم العثور على: ${data.total_records} سجل مطابق (الصفحة ${data.current_page} من ${data.total_pages})`;
+
+            let headerHtml = '<tr>';
+            data.columns.forEach(col => { headerHtml += `<th>${col}</th>`; });
+            headerHtml += '<th>تفاصيل</th></tr>';
+            tableHeader.innerHTML = headerHtml;
+
+            let bodyHtml = '';
+            data.results.forEach((row) => {
+                bodyHtml += '<tr>';
+                data.columns.forEach(col => {
+                    let val = row[col] !== undefined && row[col] !== null ? row[col] : '-';
+                    bodyHtml += `<td>${val}</td>`;
+                });
+                bodyHtml += `<td><button class="btn btn-primary" style="padding: 4px 10px; font-size: 0.75rem; width: auto; border-radius: 6px;" onclick='showDetails(${JSON.stringify(row)})'>تفاصيل</button></td>`;
+                bodyHtml += '</tr>';
+            });
+            tableBody.innerHTML = bodyHtml;
+
+            let pagHtml = '';
+            if (data.total_pages > 1) {
+                pagHtml += `<button class="btn btn-primary" style="width: auto; padding: 7px 14px; border-radius: 8px;" ${data.current_page === 1 ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''} onclick="performSearch(${data.current_page - 1})">السابق ◀</button>`;
+                pagHtml += `<span>صفحة ${data.current_page} من ${data.total_pages}</span>`;
+                pagHtml += `<button class="btn btn-primary" style="width: auto; padding: 7px 14px; border-radius: 8px;" ${data.current_page === data.total_pages ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''} onclick="performSearch(${data.current_page + 1})">التالي ▶</button>`;
+            }
+            paginationControls.innerHTML = pagHtml;
+        }
+
+        function showDetails(row) {
+            const modalBody = document.getElementById('modalBody');
+            let html = '';
+            for (const [key, val] of Object.entries(row)) {
+                html += `<div class="detail-row"><div class="detail-key">${key}</div><div class="detail-val">${val !== null ? val : '-'}</div></div>`;
+            }
+            modalBody.innerHTML = html;
+            document.getElementById('detailsModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('detailsModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modals = ['descriptionModal', 'detailsModal', 'rsModal', 'chapterModal', 'appraiserModal', 'centerModal', 'importerModal', 'originModal', 'addOriginModal'];
+            modals.forEach(id => {
+                const modal = document.getElementById(id);
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
