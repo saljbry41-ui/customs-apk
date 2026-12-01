@@ -1,0 +1,15 @@
+{
+  "appId": "com.sakher2027.customssearch",
+  "appName": "واجهة الاستعلام والبحث الجمركي الموحدة-apk",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorSQLite": {
+      "iosDatabaseLocation": "default",
+      "androidIsEncryption": false
+    }
+  }
+}

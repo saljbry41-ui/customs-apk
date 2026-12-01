@@ -1,0 +1,16 @@
+{
+  "name": "customs-unified-search",
+  "version": "1.0.0",
+  "description": "واجهة الاستعلام والبحث الجمركي الموحدة-apk",
+  "main": "www/index.html",
+  "scripts": {
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/filesystem": "^6.1.2",
+    "@capacitor-community/sqlite": "^6.0.2",
+    "xlsx-js-style": "^1.2.0"
+  }
+}
